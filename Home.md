@@ -1,1 +1,1 @@
-The best starting point is Introducion to NianioLang.
+The best starting point is Introduction to NianioLang.
