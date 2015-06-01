@@ -1,3 +1,7 @@
+After reading this introduction you should be able to start writing programs in NianioLang using interactive editor.
+
+We focus on distinctive features of the language.
+
 ### Interactive editor
 
 You can try NianioLang inside Chrome browser at http://www.atinea.pl/kolko/nl/nl.html .
@@ -93,3 +97,141 @@ Of course we should have declared two new variable, but this assignment is impor
 1. All arguments are passed by values. So in this example we do not modify the basic shape.
 2. We can use complex LValues to modify variables. Here we modify `c` variable twice.
 
+**What is LValue?** LValue is an expression that we can read from or write to (get value or set value). Take a look at how `c->p->x` expression is treated differently:
+
+* `f(c->p->x)` - we read from the expression, in particular from the `c` variable.
+* `c->p->x = 4` - we write to the expression, in particular we modify `c` variable.
+* `c->p->x += 1` - we do both - read and write. First we read, then we do computation and then we write modifying the `c` variable.
+
+What is a difference between Java / C and NianioLang LValues and why are they so cool?
+
+In C language you can write `c->p->x = 3`. But LValue is always a pointer. So in this example you do not modify c variable. Rather you modify a memory region designated by `&c->p->x`. This is similar in Java. In NianioLang there are no pointers. So LValue always points to the base variable. If you modify `c` then you do not modify the underlying shape or drawing.
+
+    TODO: better explain the difference and power of NianioLang LValues :)
+
+Now we are ready to write the main function:
+
+	def test::main() {
+		var drawing = test::drawing();
+		test::render(10, 10, drawing);
+	}
+
+And test the program.
+
+### No references, no pointers, no global variables. How can we live without them?
+
+Let's say we would like to translate our drawing. Here is how we can do this:
+
+	use array;
+	
+	def translate_point(ref p, vec) {
+		p->x += vec->x;
+		p->y += vec->y;
+	}
+	
+	def translate_shape(ref s, vec) {
+		match (s) case :rect(var r) {
+			translate_point(ref r->p1, vec);
+			translate_point(ref r->p2, vec);
+			s = :rect(r);
+		} case :circle(var c) {
+			translate_point(ref c->p, vec);
+			s = :circle(c);
+		}
+        }
+	
+	def translate_drawing(ref d, vec) {
+		rep var i (array::len(d)) {
+			translate_shape(ref d[i]->shape, vec);
+		}
+	}
+
+	def test::main() {
+		var drawing = test::drawing();
+		test::render(10, 10, drawing);
+		console::println();
+		translate_drawing(ref drawing, {x => 1, y => 2});
+		test::render(10, 10, drawing);
+	}
+
+We need to add `use array` to get access to array::len. We can pass any LValue as a `ref` argument. This works as input/output arguments. First we extract the value from LValue, pass it to the function, take result and then modify the original variable back. This allows for having value semantics for all arguments and at the same time have a very convenient syntax for modifying complex variables.
+
+	TODO: consider adding fora ref x (arr) and match (x) case :e(ref z) to the language
+	TODO: consider adding array::len operator to the language
+
+### Summary
+
+In the part 1 we explained the basic NianioLang syntax. In particulate we have shown the following not so common features, that are core to NianioLang:
+
+* Value system (simple / record / array / variant)
+* Variant type and match instruction
+* Value semantics for all operations
+* Complex LValues and ref function arguments
+
+### Final program
+
+	use console;
+	use array;
+
+	def test::drawing() {
+		return [
+				{shape => :circle({p => {x => 4, y => 4}, r => 4}), color => '@'},
+				{shape => :rect({p1 => {x => 3, y => 2}, p2 => {x => 7, y => 6}}), color => '^'},
+				{shape => :rect({p1 => {x => 5, y => 4}, p2 => {x => 8, y => 6}}), color => '+'}
+			];
+	}
+
+	def inside_shape(p, shape) {
+		match (shape) case :rect(var r) {
+			return p->x >= r->p1->x && p->y >= r->p1->y && p->x < r->p2->x && p->y < r->p2->y;
+		} case :circle(var c) {
+			c->p->x -= p->x;
+			c->p->y -= p->y;
+			return c->p->x * c->p->x + c->p->y * c->p->y <= c->r * c->r;
+		}
+	}
+
+	def test::render(w, h, d) {
+		rep var y (h) {
+			rep var x (w) {
+				var color = '.';
+				fora var elem (d) {
+					if (inside_shape({x => x, y => y}, elem->shape)) {
+						color = elem->color;
+					}
+				}
+				console::print(color);
+			}
+			console::println();
+		}
+	}
+
+	def translate_point(ref p, vec) {
+		p->x += vec->x;
+		p->y += vec->y;
+	}
+
+	def translate_shape(ref s, vec) {
+		match (s) case :rect(var r) {
+			translate_point(ref r->p1, vec);
+			translate_point(ref r->p2, vec);
+			s = :rect(r);
+		} case :circle(var c) {
+			translate_point(ref c->p, vec);
+			s = :circle(c);
+		}
+	}
+
+	def translate_drawing(ref d, vec) {
+		rep var i (array::len(d)) {
+			translate_shape(ref d[i]->shape, vec);
+		}
+	}
+
+	def test::main() {
+		var drawing = test::drawing();
+		test::render(10, 10, drawing);
+		console::println();
+		translate_drawing(ref drawing, {x => 1, y => 2});
+		test::render(10, 10, drawing);
+	}
