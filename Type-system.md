@@ -37,7 +37,9 @@ There are several functions in ptd module:
     ptd::var(hash)
     ptd::none() - used with ptd::var to declare a variant element without value
    
- If we would like to define a name for a type then we declare a function the returns it. Then the function name becomes the type name and we can use it with `@` operator. So once we defined types in out example then we can use them. Modify the following lines:
+If we would like to define a name for a type then we declare a function which returns the type. Then the function name becomes the type name and we can use it with `@` operator.
+
+We have already defined types in our example. Now we can use them. Modify the following lines:
 
     def test::drawing() : @test::drawing_t {
 
@@ -49,7 +51,7 @@ And that's all. The compiler will be able to deduct all required types to meet t
 
 ### Types are optional in NianioLang
 
-NianioLang has fully optional types. It means that we can remove all type information and semantics of the program remains unchanged. On the other hand - if a variable is declared with a type then it is guaranteed to meet this type requirements. So typed variable easily be passed as untyped arguments, but not the other way.
+NianioLang has fully optional types. It means that we can remove all type information and semantics of the program remains unchanged. Still if a variable is declared with a type then it is guaranteed to meet this type requirements. So typed variable can easily be passed as untyped arguments, but not the other way.
 
 ### Final example with types:
 
