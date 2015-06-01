@@ -170,6 +170,8 @@ In the part 1 we explained the basic NianioLang syntax. In particulate we have s
 * Value semantics for all operations
 * Complex LValues and ref function arguments
 
+Now you are ready to learn the type system of NianioLang.
+
 ### Final program
 
 	use console;
