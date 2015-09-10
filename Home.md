@@ -1,1 +1,1 @@
-The best starting point is Introduction to NianioLang.
+Moved to [nianiolang.org](http://www.nianiolang.org/)
